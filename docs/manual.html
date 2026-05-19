@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardputer + Roller (CAN/485) 操作マニュアル</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1f2630;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #f7c948;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --danger: #f85149;
+    --border: #30363d;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 4px;
+    letter-spacing: 0.02em;
+  }
+  h1 .sub {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+    margin-left: 8px;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 36px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 16px;
+    margin: 24px 0 8px;
+    color: var(--accent-2);
+  }
+  p { margin: 8px 0; }
+  code, kbd, .mono { font-family: var(--mono); }
+  code {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  kbd {
+    display: inline-block;
+    background: linear-gradient(180deg, #2a313c, #1c222b);
+    border: 1px solid #444c56;
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.9em;
+    color: #fff;
+    min-width: 22px;
+    text-align: center;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  th {
+    background: var(--panel-2);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  td.key { white-space: nowrap; }
+  .note {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: rgba(88, 166, 255, 0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    color: var(--fg);
+  }
+  .warn {
+    background: rgba(248, 81, 73, 0.08);
+    border-left-color: var(--danger);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card h3 {
+    margin-top: 0;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    font-size: 11px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge.on  { color: var(--ok);     border-color: rgba(63,185,80,0.5); }
+  .badge.off { color: var(--danger); border-color: rgba(248,81,73,0.5); }
+  .screen {
+    background: #000;
+    color: #d6deeb;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre;
+  }
+  .screen .cyan   { color: #58e0ff; }
+  .screen .green  { color: #3fb950; }
+  .screen .red    { color: #f85149; }
+  .screen .yellow { color: #f7c948; }
+  .screen .grey   { color: #8b949e; }
+  .screen .mag    { color: #d36ce0; }
+  footer {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Cardputer + Roller (CAN / 485) 操作マニュアル<span class="sub">M5Stack Cardputer ↔ M5 Roller (CAN/485) Unit(I2C)</span></h1>
+
+<p>
+  M5Stack <strong>Cardputer</strong> から M5 <strong>Roller (CAN / 485) ユニット</strong>を <strong>I2C</strong> で制御するための操作リファレンスです。
+  両ユニットとも内部 MCU が共通で I2C モードの register map・既定アドレスは同一。
+  <code>platformio.ini</code> の <code>-DROLLER_VARIANT_CAN</code> / <code>-DROLLER_VARIANT_485</code> マクロで切替できます。
+</p>
+
+<h2>1. ハードウェア構成</h2>
+<table>
+  <tr><th>役割</th><th>機器 / ピン</th></tr>
+  <tr><td>コントローラ</td><td>M5Stack Cardputer (ESP32-S3 / StampS3 / PSRAM 無し)</td></tr>
+  <tr><td>モーター制御</td><td>M5 Roller (CAN または 485) Unit(<strong>I2C モード</strong>に設定)</td></tr>
+  <tr><td>接続</td><td>Grove ケーブル(Cardputer Grove ↔ Roller Grove)</td></tr>
+  <tr><td>SDA</td><td>GPIO2(Grove 白)</td></tr>
+  <tr><td>SCL</td><td>GPIO1(Grove 黄)</td></tr>
+  <tr><td>I2C アドレス</td><td><code>0x64</code>(デフォルト)</td></tr>
+  <tr><td>モーター電源</td><td>Roller 側 DC IN に 7〜24V を別途供給(USB だけだとトルク不足)</td></tr>
+</table>
+
+<div class="note warn">
+  接続前に必ず Roller 本体ボタンで通信モードを <strong>I2C</strong> に切り替えてください。<br>
+  Cardputer の StampS3 は PSRAM 非搭載のため <code>-DBOARD_HAS_PSRAM</code> を入れるとブート時クラッシュします(本リポジトリの <code>platformio.ini</code> は対策済み)。
+</div>
+
+<h2>2. 起動時の状態</h2>
+<ul>
+  <li>モーターは安全のため <strong>必ず OFF</strong> で立ち上がります。</li>
+  <li>モード/ramp/速度・角度・Imax・(調整した) PID 値は <strong>NVS から復元</strong>されます。</li>
+  <li>シリアルに <code>[boot] RollerCAN @0x64 fw=... mode=... Vin=12.00V</code> が出れば I2C 通信 OK。</li>
+</ul>
+
+<h2>3. 3 モードと TAB サイクル</h2>
+<table>
+  <tr><th>モード</th><th>機能</th><th>SPACE の意味</th><th>ENTER の意味</th></tr>
+  <tr>
+    <td><strong>[SPEED]</strong></td>
+    <td>符号付き速度を連続指令(正転 / 逆転)。ramp で滑らかに加減速。</td>
+    <td>モーター ON / OFF トグル</td>
+    <td>—</td>
+  </tr>
+  <tr>
+    <td><strong>[POS-ABS]</strong></td>
+    <td>絶対角度を指定して目標位置へ移動。<code>speedSet</code> を SW 補間で速度上限として使用。</td>
+    <td>モーター ON / OFF トグル</td>
+    <td>目標位置を送信</td>
+  </tr>
+  <tr>
+    <td><strong>[POS-REL]</strong></td>
+    <td>論理ターゲットに <code>dPos</code> を加算してジョグ。誤差累積なし。</td>
+    <td><strong>論理ターゲット += dPos でジョグ</strong>(motor OFF なら自動 ON)</td>
+    <td>SPACE と同等(再ジョグ)</td>
+  </tr>
+</table>
+<p><kbd>TAB</kbd> で <strong>SPEED → POS-ABS → POS-REL → SPEED</strong> の順に循環。モード切替時は安全のためモーター OFF。</p>
+
+<h2>4. 共通キー</h2>
+<table>
+  <tr><th>キー</th><th>動作</th></tr>
+  <tr><td class="key"><kbd>TAB</kbd></td><td>モード切替(SPEED ⇄ POS-ABS ⇄ POS-REL)</td></tr>
+  <tr><td class="key"><kbd>R</kbd></td><td>SPEED モードの ramp ON / OFF</td></tr>
+  <tr><td class="key"><kbd>Z</kbd></td><td>setpoint を 0(SPEED は即停止)</td></tr>
+  <tr><td class="key"><kbd>X</kbd></td><td>setpoint 符号反転</td></tr>
+  <tr><td class="key"><kbd>O</kbd> / <kbd>P</kbd></td><td>Imax(電流上限) <strong>±100 mA</strong>(下限 100 / 上限 3000 mA)</td></tr>
+</table>
+
+<h2>5. 速度系キー(SPEED で目標、POS で速度上限として共有)</h2>
+<p><code>speedSet</code> は全モードで共有されます。SPEED モードでは目標速度、POSITION モードでは SW 補間の上限速度として使用。</p>
+<table>
+  <tr><th>キー</th><th>動作</th></tr>
+  <tr><td class="key"><kbd>A</kbd> / <kbd>D</kbd></td><td>速度 <strong>±1 rpm</strong>(小ステップ)</td></tr>
+  <tr><td class="key"><kbd>Q</kbd> / <kbd>E</kbd></td><td>速度 <strong>±10 rpm</strong>(大ステップ)</td></tr>
+  <tr><td class="key"><kbd>,</kbd> / <kbd>/</kbd></td><td>速度 <strong>±5 rpm</strong>(中ステップ)</td></tr>
+</table>
+
+<h2>6. 角度系キー(POS-ABS / POS-REL)</h2>
+<table>
+  <tr><th>キー</th><th>動作</th></tr>
+  <tr><td class="key"><kbd>A</kbd> / <kbd>D</kbd></td><td>角度 <strong>±10 deg</strong></td></tr>
+  <tr><td class="key"><kbd>Q</kbd> / <kbd>E</kbd></td><td>角度 <strong>±90 deg</strong></td></tr>
+  <tr><td class="key"><kbd>;</kbd> / <kbd>.</kbd></td><td>角度 <strong>±1 deg</strong>(細かい)</td></tr>
+</table>
+
+<h2>7. Speed PID チューニング(SPEED モードの脈動対策)</h2>
+<p>工場 PID で脈動する場合の微調整用。画面下に現在値が表示され、ユーザー調整後は <span style="color:#f7c948">黄色</span>表示に変わります(NVS に保存され、以降は自動適用)。</p>
+<table>
+  <tr><th>キー</th><th>動作</th><th>raw step</th><th>実数換算</th></tr>
+  <tr><td class="key"><kbd>U</kbd> / <kbd>I</kbd></td><td>Kp ±</td><td>100</td><td>±0.001</td></tr>
+  <tr><td class="key"><kbd>H</kbd> / <kbd>J</kbd></td><td>Ki ±</td><td>50</td><td>±0.000005</td></tr>
+  <tr><td class="key"><kbd>N</kbd> / <kbd>M</kbd></td><td>Kd ±</td><td>10</td><td>±0.0001</td></tr>
+</table>
+
+<h2>8. 画面表示</h2>
+<div class="screen"><span class="cyan">RCAN 0x64 * [SPEED]  </span>
+<span class="mag">md=1 st=1 er=0 Vin=12.0</span>
+setRb: +10.00 rpm
+Imax:1000mA fbI:  250
+Set : +10.00 rpm
+Out : +10.00 rpm
+<span class="grey">Kp=500 Ki=1000 Kd=0</span>
+<span class="grey">fbV: +10.00 rpm
+fbP: +123.45 deg</span>
+
+<span class="grey">SPC:on TAB:mode R:rmp
+o/p:Imax Z:0 X:rev
+a/d:+-1 ,//:+-5 rpm
+q/e:+-10 u/i:Kp
+h/j:Ki  n/m:Kd</span></div>
+
+<table>
+  <tr><th>表記</th><th>意味</th></tr>
+  <tr><td><code>RCAN</code> / <code>R485</code></td><td>ビルドした variant(マクロで切替)</td></tr>
+  <tr><td><code>*</code></td><td>未保存マーク。2 秒経過で自動保存後に消える</td></tr>
+  <tr><td><code>md</code> / <code>st</code> / <code>er</code></td><td>Roller 側の mode / status / error コード</td></tr>
+  <tr><td><code>Vin</code></td><td>モーター電源電圧 (V)</td></tr>
+  <tr><td><code>setRb</code></td><td>Roller 側の速度目標(読み戻し)</td></tr>
+  <tr><td><code>Imax</code> / <code>fbI</code></td><td>電流上限 / 実電流 (mA)</td></tr>
+  <tr><td><code>Set</code> / <code>Out</code></td><td>SPEED:ユーザー目標 / ramp 中の出力</td></tr>
+  <tr><td><code>Pos</code> / <code>dPos</code> / <code>Tgt</code></td><td>POS-ABS:目標位置 / POS-REL:ジョグ量 / POS-REL:論理ターゲット</td></tr>
+  <tr><td><code>Spd</code></td><td>位置モードの速度上限(SPEED と共有)</td></tr>
+  <tr><td><code>Kp/Ki/Kd</code></td><td>Speed PID(灰色=工場値、黄色=ユーザー調整済)</td></tr>
+  <tr><td><code>fbV</code> / <code>fbP</code></td><td>実速度 / 実位置</td></tr>
+</table>
+
+<h2>9. POS-REL の論理ターゲット</h2>
+<p>POS-REL は内部に <code>posLogicalTarget</code> を保持し、<kbd>SPACE</kbd> のたびに <code>posLogicalTarget += dPos</code>。実測位置 <code>fbP</code> を基準にしないので、PID の追従誤差が次回基準に <strong>累積しません</strong>。</p>
+<table>
+  <tr><th>操作</th><th><code>posLogicalTarget</code></th><th>実測 <code>fbP</code></th></tr>
+  <tr><td>起動直後</td><td>0(未同期)</td><td>0</td></tr>
+  <tr><td>SPACE 1 回目(motor 自動 ON)</td><td>fbP に同期(=0) → +30 = <strong>30</strong></td><td>~29.97(±誤差)</td></tr>
+  <tr><td>SPACE 2 回目</td><td>30 + 30 = <strong>60</strong></td><td>~59.94</td></tr>
+  <tr><td>SPACE 3 回目</td><td>60 + 30 = <strong>90</strong></td><td>~89.91</td></tr>
+</table>
+<div class="note">
+  論理ターゲットがリセットされるタイミング:<br>
+  ・<kbd>TAB</kbd> で他モードに切替(次回 SPACE で再同期)<br>
+  ・モーター OFF → ON 遷移(<code>fbP</code> を取り込んで同期)<br>
+  ・電源 OFF / ON
+</div>
+
+<h2>10. 位置モードの SW 速度制御</h2>
+<p>Roller の I2C プロトコルには <strong>位置モード用の最大速度レジスタが無い</strong>(PDF 仕様書で確認済)ため、ソフトウェアで実装しています:</p>
+<ul>
+  <li><code>speedSet ≠ 0</code> のとき:目標までを <strong>50ms 周期で中間位置を補間送信</strong>、所要時間 = 距離 / speedSet</li>
+  <li><code>speedSet = 0</code> のとき:目標位置を 1 回だけ送り、Roller 内部既定速度で動かす</li>
+  <li>完了後は Roller 内部 PID が目標位置を保持</li>
+</ul>
+<table>
+  <tr><th>speedSet</th><th>90° 移動の所要時間</th><th>1 tick (50ms) のステップ</th></tr>
+  <tr><td>1 rpm</td><td>15 秒</td><td>0.3 deg(非常に滑らか)</td></tr>
+  <tr><td>10 rpm</td><td>1.5 秒</td><td>3 deg(十分滑らか)</td></tr>
+  <tr><td>30 rpm</td><td>0.5 秒</td><td>9 deg(やや段付き)</td></tr>
+  <tr><td>60 rpm</td><td>0.25 秒</td><td>18 deg(段付き顕著)</td></tr>
+</table>
+
+<h2>11. NVS 保存項目</h2>
+<table>
+  <tr><th>キー</th><th>内容</th></tr>
+  <tr><td><code>mode</code></td><td>SPEED / POSITION</td></tr>
+  <tr><td><code>rel</code></td><td>POS-REL フラグ</td></tr>
+  <tr><td><code>ramp</code></td><td>ramp ON / OFF</td></tr>
+  <tr><td><code>spd</code></td><td>speedSet (0.01 rpm)</td></tr>
+  <tr><td><code>pos</code></td><td>positionSet (0.01 deg)</td></tr>
+  <tr><td><code>vmax</code></td><td>legacy(現在未使用)</td></tr>
+  <tr><td><code>imax</code></td><td>maxCurrent (mA)</td></tr>
+  <tr><td><code>skp</code> / <code>ski</code> / <code>skd</code></td><td>Speed PID(ユーザー調整時のみ)</td></tr>
+</table>
+<div class="note">
+  値変更後 <strong>2 秒間</strong> 操作が無いと自動書き込み(debounce)。連打中はリセットされるので、フラッシュ書き込み回数は最小化されます。<br>
+  <strong><code>motorOn</code> は保存されません</strong>。起動直後は必ず OFF。
+</div>
+
+<h2>12. ビルド / 書き込み</h2>
+<pre><code>pio run -e cardputer -t upload
+pio device monitor</code></pre>
+<p>variant 切替は <code>platformio.ini</code>:</p>
+<pre><code>build_flags =
+    -DROLLER_VARIANT_CAN   ; RollerCAN(デフォルト)
+;   -DROLLER_VARIANT_485   ; Roller485</code></pre>
+
+<h2>13. 典型操作</h2>
+
+<h3>例 A:SPEED モードで +30 rpm、ゆっくり加速</h3>
+<ol>
+  <li>起動時 SPEED モード。<kbd>R</kbd> で ramp <strong>ON</strong></li>
+  <li><kbd>E</kbd> を 3 回押して <code>Set = +30 rpm</code></li>
+  <li><kbd>SPACE</kbd> でモーター ON → 約 6 秒かけて 30 rpm まで加速(5 rpm/sec)</li>
+  <li>止めるときは <kbd>Z</kbd>(ramp で 0 rpm へ)もしくは <kbd>SPACE</kbd> で即 OFF</li>
+</ol>
+
+<h3>例 B:POS-ABS で +90° を 20 rpm で回す</h3>
+<ol>
+  <li><kbd>TAB</kbd> で <strong>[POS-ABS]</strong></li>
+  <li><kbd>Z</kbd> で目標位置を 0 にして <kbd>Q</kbd> を 1 回 → <code>Pos = -90 deg</code> ← (反対側からスタートする例)</li>
+  <li><kbd>,</kbd> <kbd>/</kbd> で <code>Spd = 20 rpm</code></li>
+  <li><kbd>SPACE</kbd> でモーター ON</li>
+  <li><kbd>ENTER</kbd> で移動開始 → <code>fbP</code> が目標位置で停止</li>
+</ol>
+
+<h3>例 C:POS-REL で SPACE を押すごとに +30° ずつ進める</h3>
+<ol>
+  <li><kbd>TAB</kbd> を 2 回押して <strong>[POS-REL]</strong></li>
+  <li><kbd>D</kbd> を 3 回押して <code>dPos = +30 deg</code></li>
+  <li><kbd>,</kbd> <kbd>/</kbd> で <code>Spd = 10 rpm</code></li>
+  <li><kbd>SPACE</kbd> → モーター自動 ON + +30°(<code>Tgt = 30</code>)</li>
+  <li><kbd>SPACE</kbd> → さらに +30°(<code>Tgt = 60</code>)</li>
+  <li><kbd>SPACE</kbd> → さらに +30°(<code>Tgt = 90</code>)…</li>
+  <li>反転したい時は <kbd>X</kbd> で dPos を負にして <kbd>SPACE</kbd></li>
+</ol>
+
+<h3>例 D:脈動する SPEED モードの PID チューニング</h3>
+<ol>
+  <li>SPEED モードで <kbd>E</kbd> を 1 回押して <code>Set = +10 rpm</code></li>
+  <li><kbd>SPACE</kbd> で ON。脈動を確認</li>
+  <li><kbd>H</kbd> を連打して Ki を下げる(画面の <code>Ki=</code> が減る)</li>
+  <li>収まらないなら <kbd>U</kbd> で Kp も下げる</li>
+  <li>整定が遅すぎたら <kbd>M</kbd> で Kd を少し上げる</li>
+  <li>満足したら何もしないで OK → 2 秒後に NVS 自動保存(<code>Kp=...</code> 行が黄色になる)</li>
+</ol>
+
+<h2>14. 設計メモ / ハマりどころ</h2>
+<ul>
+  <li><strong>電流の単位は <code>mA × 100</code></strong>。直 mA で書くと実効上限が 1/100 になりモーターが回らない。</li>
+  <li>位置モードでは Speed Setting レジスタ (0x40) は firmware によって無視される。SW 補間で速度制御している。</li>
+  <li>ストール保護 <code>0x0F</code> は初期化時 OFF(初動の誤検出を回避)。</li>
+  <li>テレメトリ読み出しは 200ms 1 項目のラウンドロビン化。これにより SPEED モードの脈動が大幅軽減。</li>
+  <li>canvas は静的初期化順序の罠を避けるため親無しで生成し、<code>pushSprite(&Display, x, y)</code> で転送先を明示。</li>
+  <li>Cardputer の StampS3 は PSRAM 非搭載。<code>qio_qspi</code> 指定で PSRAM 初期化を回避。</li>
+</ul>
+
+<h2>15. 参考</h2>
+<ul>
+  <li><a href="https://docs.m5stack.com/en/guide/motor_ctl/rollercan/rollercan">M5 RollerCAN User Guide</a></li>
+  <li><a href="https://docs.m5stack.com/en/guide/motor_ctl/roller485/roller485">M5 Roller485 User Guide</a></li>
+  <li><a href="https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/unit/Unit-RollerCAN%20Lite/ROLLERCAN_I2C%E5%8D%8F%E8%AE%AE_V2_20241011.pdf">Unit-RollerCAN I2C Protocol PDF</a></li>
+  <li>Raspi 側参考実装: <a href="https://github.com/airpocket-soundman/stacking-cup-inspection/blob/main/system/raspi/app/services/roller_i2c_driver.py">airpocket-soundman/stacking-cup-inspection roller_i2c_driver.py</a></li>
+</ul>
+
+<footer>
+  M5Stack Cardputer × M5 Roller (CAN / 485) Unit — I2C control reference.
+  詳細は <code>src/main.cpp</code> を参照。
+</footer>
+
+</main>
+</body>
+</html>
